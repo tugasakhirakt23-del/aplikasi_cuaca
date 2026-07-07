@@ -46,6 +46,7 @@ public class LoginActivity extends AppCompatActivity {
                     // JIKA BENAR
                     Toast.makeText(LoginActivity.this, "Login Admin Berhasil", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
+                    intent.putExtra("EMAIL_ADMIN", inputEmail); // Kirim email ke AdminActivity
                     startActivity(intent);
                     finish();
                 } else if (inputEmail.isEmpty() || inputPassword.isEmpty()) {

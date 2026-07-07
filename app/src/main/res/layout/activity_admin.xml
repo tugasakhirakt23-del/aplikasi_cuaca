@@ -21,14 +21,24 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <TextView
+        android:id="@+id/tvAdminEmail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Email: -"
+        android:textColor="#555555"
+        android:textSize="14sp"
+        app:layout_constraintTop_toBottomOf="@id/tvAdminStatus"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <androidx.cardview.widget.CardView
         android:id="@+id/cardAdmin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="16dp"
         app:cardCornerRadius="12dp"
         app:cardElevation="4dp"
-        app:layout_constraintTop_toBottomOf="@id/tvAdminStatus">
+        app:layout_constraintTop_toBottomOf="@id/tvAdminEmail">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -53,6 +63,67 @@
                 android:background="@android:drawable/edit_text"
                 android:padding="10dp"/>
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pilih Template Cepat:"
+                android:textSize="12sp"
+                android:layout_marginTop="8dp"
+                android:textColor="#777777"/>
+
+            <GridLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:rowCount="2"
+                android:layout_marginTop="4dp">
+
+                <Button
+                    android:id="@+id/btnTempNormal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:text="🟢 Normal"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    android:backgroundTint="#2E7D32"
+                    android:layout_margin="2dp"/>
+
+                <Button
+                    android:id="@+id/btnTempSiaga1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:text="🟡 Siaga 1"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    android:backgroundTint="#FBC02D"
+                    android:textColor="#000000"
+                    android:layout_margin="2dp"/>
+
+                <Button
+                    android:id="@+id/btnTempSiaga2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:text="🟠 Siaga 2"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    android:backgroundTint="#EF6C00"
+                    android:layout_margin="2dp"/>
+
+                <Button
+                    android:id="@+id/btnTempSiaga3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:text="🔴 Siaga 3"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    android:backgroundTint="#C62828"
+                    android:layout_margin="2dp"/>
+            </GridLayout>
+
             <Button
                 android:id="@+id/btnKirimCatatan"
                 android:layout_width="match_parent"
@@ -61,6 +132,42 @@
                 android:text="Update Catatan Pengunjung"
                 android:backgroundTint="#1976D2"/>
         </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <TextView
+        android:id="@+id/tvLabelRiwayat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Riwayat Login Terkini:"
+        android:textStyle="bold"
+        android:layout_marginTop="24dp"
+        app:layout_constraintTop_toBottomOf="@id/cardAdmin"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="2dp"
+        app:layout_constraintTop_toBottomOf="@id/tvLabelRiwayat"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tvRiwayatLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="Belum ada riwayat login."
+                android:lineSpacingExtra="4dp"
+                android:textColor="#333333"
+                android:textSize="13sp"/>
+        </ScrollView>
     </androidx.cardview.widget.CardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
