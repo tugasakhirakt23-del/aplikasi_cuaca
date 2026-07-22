@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "500986342073",
+    "firebase_url": "https://tugasakhir-d551b-default-rtdb.firebaseio.com",
+    "project_id": "tugasakhir-d551b",
+    "storage_bucket": "tugasakhir-d551b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:500986342073:android:5b6671403edeea5a4ac968",
+        "android_client_info": {
+          "package_name": "com.example.aplikasicuaca"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ6m3HehQJpJeZam0ED0PpFWJZF6dpIOw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:500986342073:android:acb508415182b27d4ac968",
+        "android_client_info": {
+          "package_name": "com.example.pemantaucuacatugasakhir"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ6m3HehQJpJeZam0ED0PpFWJZF6dpIOw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

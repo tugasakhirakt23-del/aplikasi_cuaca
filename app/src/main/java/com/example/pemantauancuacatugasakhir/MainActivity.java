@@ -1,66 +1,118 @@
 package com.example.pemantauancuacatugasakhir;
 
-import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Deklarasi variabel untuk komponen UI cuaca
-    private TextView tvSuhu, tvKelembaban, tvAngin, tvCahaya, tvHujan;
+    // GATEWAY
+    private TextView tvSuhuGateway, tvLembabGateway, tvCahayaGateway;
+    // NODE 1
+    private TextView tvAnginNode1, tvCahayaNode1;
+    // NODE 2
+    private TextView tvHujanNode2, tvSuhuNode2, tvLembabNode2;
+    // STATUS GABUNGAN
+    private TextView tvStatusGabungan;
 
-    // Deklarasi variabel untuk fitur catatan
     private EditText etCatatan;
-    private SharedPreferences sharedPreferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // 1. Inisialisasi ID komponen cuaca sesuai di XML
-        tvSuhu = findViewById(R.id.tvSuhu);
-        tvKelembaban = findViewById(R.id.tvKelembaban);
-        tvAngin = findViewById(R.id.tvAngin);
-        tvCahaya = findViewById(R.id.tvCahaya);
-        tvHujan = findViewById(R.id.tvHujan);
+        // 1. Inisialisasi ID sesuai XML
+        tvSuhuGateway = findViewById(R.id.tvSuhuGateway);
+        tvLembabGateway = findViewById(R.id.tvLembabGateway);
+        tvCahayaGateway = findViewById(R.id.tvCahayaGateway);
 
-        // 2. Inisialisasi ID komponen catatan
+        tvAnginNode1 = findViewById(R.id.tvAnginNode1);
+        tvCahayaNode1 = findViewById(R.id.tvCahayaNode1);
+
+        tvHujanNode2 = findViewById(R.id.tvHujanNode2);
+        tvSuhuNode2 = findViewById(R.id.tvSuhuNode2);
+        tvLembabNode2 = findViewById(R.id.tvLembabNode2);
+
+        tvStatusGabungan = findViewById(R.id.tvStatusGabungan);
         etCatatan = findViewById(R.id.etCatatan);
 
-        // 3. Inisialisasi SharedPreferences (Nama "CatatanCuaca" harus sama dengan di AdminActivity)
-        sharedPreferences = getSharedPreferences("CatatanCuaca", MODE_PRIVATE);
+        // Firebase Setup - Menggunakan URL spesifik Realtime Database
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://tugasakhir-d551b-default-rtdb.firebaseio.com");
+        DatabaseReference myRef = database.getReference("data_cuaca");
 
-        // Contoh data cuaca awal (Nantinya bisa diupdate otomatis dari sensor)
-        updateDataCuaca("28", "80", "5.2", "450", "Cerah Berawan");
+        myRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                if (dataSnapshot.exists()) {
+                    try {
+                        // GATEWAY DATA
+                        String suhuG = dataSnapshot.child("gateway").child("suhu").getValue() != null ? dataSnapshot.child("gateway").child("suhu").getValue().toString() : "0";
+                        String lembabG = dataSnapshot.child("gateway").child("kelembapan").getValue() != null ? dataSnapshot.child("gateway").child("kelembapan").getValue().toString() : "0";
+                        String cahayaG = dataSnapshot.child("gateway").child("cahaya").getValue() != null ? dataSnapshot.child("gateway").child("cahaya").getValue().toString() : "0";
 
-        // Memanggil data catatan saat pertama kali dibuka
-        tampilkanCatatanTerbaru();
-    }
+                        // NODE 1 DATA
+                        String anginN1 = dataSnapshot.child("node_1").child("kecepatan_angin").getValue() != null ? dataSnapshot.child("node_1").child("kecepatan_angin").getValue().toString() : "0";
+                        String cahayaN1 = dataSnapshot.child("node_1").child("cahaya").getValue() != null ? dataSnapshot.child("node_1").child("cahaya").getValue().toString() : "0";
 
-    // Fungsi ini berjalan setiap kali Pengunjung membuka/kembali ke halaman ini
-    @Override
-    protected void onResume() {
-        super.onResume();
-        tampilkanCatatanTerbaru();
-    }
+                        // NODE 2 DATA
+                        String hujanN2 = dataSnapshot.child("node_2").child("hujan").getValue() != null ? dataSnapshot.child("node_2").child("hujan").getValue().toString() : "0";
+                        if (hujanN2.equals("0") && dataSnapshot.child("node2").exists()) {
+                            hujanN2 = dataSnapshot.child("node2").child("hujan").getValue() != null ? dataSnapshot.child("node2").child("hujan").getValue().toString() : "0";
+                        }
 
-    // Fungsi untuk mengambil data catatan yang dikirim oleh Admin
-    private void tampilkanCatatanTerbaru() {
-        if (sharedPreferences != null) {
-            String catatanDariAdmin = sharedPreferences.getString("key_catatan", "Belum ada catatan dari admin.");
-            etCatatan.setText(catatanDariAdmin);
-        }
-    }
+                        DataSnapshot node2Snap = dataSnapshot.child("node_2").exists() ? dataSnapshot.child("node_2") : dataSnapshot.child("node2");
+                        String suhuN2 = node2Snap.child("suhu").getValue() != null ? node2Snap.child("suhu").getValue().toString() : "0";
+                        String lembabN2 = node2Snap.child("kelembapan").getValue() != null ? node2Snap.child("kelembapan").getValue().toString() : "0";
 
-    // Fungsi untuk memperbarui tampilan teks data cuaca
-    private void updateDataCuaca(String suhu, String lembab, String angin, String cahaya, String hujan) {
-        tvSuhu.setText(suhu + "°C");
-        tvKelembaban.setText(lembab + "%");
-        tvAngin.setText(angin + " m/s");
-        tvCahaya.setText(cahaya + " Lux");
-        tvHujan.setText(hujan);
+                        // Update UI TextView
+                        tvSuhuGateway.setText(suhuG + "°C");
+                        tvLembabGateway.setText(lembabG + "%");
+                        tvCahayaGateway.setText(cahayaG + " Lux");
+
+                        tvAnginNode1.setText(anginN1 + " m/s");
+                        tvCahayaNode1.setText(cahayaN1 + " Lux");
+
+                        tvHujanNode2.setText(hujanN2);
+                        tvSuhuNode2.setText(suhuN2 + "°C");
+                        tvLembabNode2.setText(lembabN2 + "%");
+
+                        // Ambil Catatan Admin dari Firebase (jika ada)
+                        String catatan = dataSnapshot.child("catatan_admin").getValue() != null ? dataSnapshot.child("catatan_admin").getValue().toString() : "Belum ada catatan.";
+                        etCatatan.setText(catatan);
+
+                        // Logika Status Gabungan
+                        double valHujan = Double.parseDouble(hujanN2);
+                        if (valHujan < 300) {
+                            tvStatusGabungan.setText("🚨 Bahaya Hujan Deras!");
+                            tvStatusGabungan.setTextColor(Color.RED);
+                        } else if (valHujan < 700) {
+                            tvStatusGabungan.setText("⚠️ Waspada Mendung");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#FFA500"));
+                        } else {
+                            tvStatusGabungan.setText("☀️ Cuaca Cerah / Normal");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#00A859"));
+                        }
+
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                Toast.makeText(MainActivity.this, "Firebase Error: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }
