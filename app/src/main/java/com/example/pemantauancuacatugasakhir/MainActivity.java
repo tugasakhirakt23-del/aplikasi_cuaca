@@ -7,6 +7,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -77,30 +82,54 @@ public class MainActivity extends AppCompatActivity {
                         // Update UI TextView
                         tvSuhuGateway.setText(suhuG + "°C");
                         tvLembabGateway.setText(lembabG + "%");
-                        tvCahayaGateway.setText(cahayaG + " Lux");
+                        tvCahayaGateway.setText(cahayaG + " ADC");
 
                         tvAnginNode1.setText(anginN1 + " m/s");
-                        tvCahayaNode1.setText(cahayaN1 + " Lux");
+                        tvCahayaNode1.setText(cahayaN1 + " ADC");
 
-                        tvHujanNode2.setText(hujanN2);
+                        tvHujanNode2.setText(hujanN2 + " ADC");
                         tvSuhuNode2.setText(suhuN2 + "°C");
                         tvLembabNode2.setText(lembabN2 + "%");
 
-                        // Ambil Catatan Admin dari Firebase (jika ada)
-                        String catatan = dataSnapshot.child("catatan_admin").getValue() != null ? dataSnapshot.child("catatan_admin").getValue().toString() : "Belum ada catatan.";
-                        etCatatan.setText(catatan);
+                        // --- BAGIAN CATATAN PENGUNJUNG ---
+                        // Mengambil catatan terakhir yang dikirim admin dari node "catatan_admin"
+                        String catatanFirebase = dataSnapshot.child("catatan_admin").getValue() != null ? 
+                                                dataSnapshot.child("catatan_admin").getValue().toString() : 
+                                                "Belum ada catatan dari pengelola.";
+                        
+                        // Menampilkan ke EditText (Khusus Pengunjung)
+                        etCatatan.setText(catatanFirebase);
 
-                        // Logika Status Gabungan
+                        // Logika Status Gabungan (Fokus Angin & Malam)
                         double valHujan = Double.parseDouble(hujanN2);
-                        if (valHujan < 300) {
-                            tvStatusGabungan.setText("🚨 Bahaya Hujan Deras!");
+                        double valCahayaG = Double.parseDouble(cahayaG);
+                        double valAngin = Double.parseDouble(anginN1);
+
+                        // Ambil waktu saat ini
+                        Calendar now = Calendar.getInstance();
+                        int hour = now.get(Calendar.HOUR_OF_DAY);
+                        int minute = now.get(Calendar.MINUTE);
+                        double currentTime = hour + (minute / 60.0);
+
+                        // Rentang waktu malam: 20:00 (20.0) s/d 04:30 (4.5)
+                        boolean isNightTime = (currentTime >= 20.0 || currentTime <= 4.5);
+
+                        // PRIORITAS STATUS
+                        if (valCahayaG >= 4095 && isNightTime) {
+                            tvStatusGabungan.setText("🌙 Kondisi Malam");
+                            tvStatusGabungan.setTextColor(Color.BLUE);
+                        } else if (valAngin >= 13.1) {
+                            tvStatusGabungan.setText("🔴 Siaga 3 (Bahaya)");
                             tvStatusGabungan.setTextColor(Color.RED);
-                        } else if (valHujan < 700) {
-                            tvStatusGabungan.setText("⚠️ Waspada Mendung");
-                            tvStatusGabungan.setTextColor(Color.parseColor("#FFA500"));
+                        } else if (valAngin >= 8.0) {
+                            tvStatusGabungan.setText("🟠 Siaga 2 (Waspada)");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#EF6C00"));
+                        } else if (valAngin >= 3.6) {
+                            tvStatusGabungan.setText("🟡 Siaga 1 (Peringatan)");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#FBC02D"));
                         } else {
-                            tvStatusGabungan.setText("☀️ Cuaca Cerah / Normal");
-                            tvStatusGabungan.setTextColor(Color.parseColor("#00A859"));
+                            tvStatusGabungan.setText("🟢 Status Normal");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#2E7D32"));
                         }
 
                     } catch (Exception e) {
