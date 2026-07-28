@@ -114,22 +114,31 @@ public class MainActivity extends AppCompatActivity {
                         // Rentang waktu malam: 20:00 (20.0) s/d 04:30 (4.5)
                         boolean isNightTime = (currentTime >= 20.0 || currentTime <= 4.5);
 
-                        // PRIORITAS STATUS
-                        if (valCahayaG >= 4095 && isNightTime) {
-                            tvStatusGabungan.setText("🌙 Kondisi Malam");
-                            tvStatusGabungan.setTextColor(Color.BLUE);
-                        } else if (valAngin >= 13.1) {
-                            tvStatusGabungan.setText("🔴 Siaga 3 (Bahaya)");
+                        // PRIORITAS STATUS (Berdasarkan kombinasi Sensor)
+                        if (valAngin >= 13.1) {
+                            tvStatusGabungan.setText("🌪️ Angin Kencang (Bahaya)");
                             tvStatusGabungan.setTextColor(Color.RED);
-                        } else if (valAngin >= 8.0) {
-                            tvStatusGabungan.setText("🟠 Siaga 2 (Waspada)");
-                            tvStatusGabungan.setTextColor(Color.parseColor("#EF6C00"));
-                        } else if (valAngin >= 3.6) {
-                            tvStatusGabungan.setText("🟡 Siaga 1 (Peringatan)");
-                            tvStatusGabungan.setTextColor(Color.parseColor("#FBC02D"));
+                        } else if (valHujan < 500) {
+                            tvStatusGabungan.setText("🌧️ Hujan Deras");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#1976D2")); // Biru
+                        } else if (isNightTime) {
+                            tvStatusGabungan.setText("🌙 Malam Hari");
+                            tvStatusGabungan.setTextColor(Color.BLUE);
+                        } else if (valHujan < 800) {
+                            tvStatusGabungan.setText("🌦️ Gerimis / Mendung");
+                            tvStatusGabungan.setTextColor(Color.GRAY);
+                        } else if (valAngin >= 5.0) {
+                            tvStatusGabungan.setText("🌬️ Berangin");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#0097A7"));
+                        } else if (valCahayaG < 1000) {
+                            tvStatusGabungan.setText("☀️ Cerah Terik");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#FBC02D")); // Kuning
+                        } else if (valCahayaG < 3000) {
+                            tvStatusGabungan.setText("🌤️ Cerah Berawan");
+                            tvStatusGabungan.setTextColor(Color.parseColor("#2E7D32")); // Hijau
                         } else {
-                            tvStatusGabungan.setText("🟢 Status Normal");
-                            tvStatusGabungan.setTextColor(Color.parseColor("#2E7D32"));
+                            tvStatusGabungan.setText("☁️ Berawan");
+                            tvStatusGabungan.setTextColor(Color.GRAY);
                         }
 
                     } catch (Exception e) {
